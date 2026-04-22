@@ -1,0 +1,40 @@
+# Caddy config - auto-TLS in production.
+# Replace `{$DOMAIN}` via env var at `docker compose up`.
+
+{$DOMAIN:localhost} {
+    encode zstd gzip
+
+    # Security headers (additional to the API middleware)
+    header {
+        Strict-Transport-Security "max-age=31536000; includeSubDomains; preload"
+        Referrer-Policy "strict-origin-when-cross-origin"
+        X-Content-Type-Options "nosniff"
+        X-Frame-Options "DENY"
+        Permissions-Policy "accelerometer=(), camera=(), geolocation=(), microphone=(), payment=()"
+        -Server
+    }
+
+    # API routes
+    handle /api/* {
+        reverse_proxy api:8000
+    }
+    handle /ws/* {
+        reverse_proxy api:8000
+    }
+    handle /auth/* {
+        reverse_proxy api:8000
+    }
+    handle /health/* {
+        reverse_proxy api:8000
+    }
+
+    # Everything else → UI
+    handle {
+        reverse_proxy ui:3000
+    }
+
+    log {
+        output stdout
+        format json
+    }
+}

@@ -1,0 +1,56 @@
+# Per-symbol session-close schedule (UTC).
+# lead_minutes = how far before close the EOD flat fires.
+# CME equity-index futures close at 16:00 Central = 21:00 UTC (standard); we use 20:00 UTC
+# as the safety cut so the final print is done before broker rollover.
+# Energy closes earlier; adjust as the operator's risk policy requires.
+
+schedules:
+  - symbol: NQ
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: MNQ
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: ES
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: MES
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: RTY
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: M2K
+    close_time_utc: "20:00:00"
+    lead_minutes: 5
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: CL
+    close_time_utc: "18:30:00"
+    lead_minutes: 10
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: MCL
+    close_time_utc: "18:30:00"
+    lead_minutes: 10
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: GC
+    close_time_utc: "17:30:00"
+    lead_minutes: 10
+    weekdays: [0, 1, 2, 3, 4]
+
+  - symbol: MGC
+    close_time_utc: "17:30:00"
+    lead_minutes: 10
+    weekdays: [0, 1, 2, 3, 4]

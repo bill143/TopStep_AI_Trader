@@ -1,0 +1,76 @@
+# Trading principles — plain-English rules the Constitutional Review agent enforces
+# on every OrderIntent before it reaches the TopStep risk gate.
+#
+# Edit this file to update the rules. The agent will cite the `id` in its verdict
+# so violations are traceable back to a specific principle.
+
+principles:
+  - id: no_average_down_same_day
+    rule: >
+      Never add to a losing position on the same day the position was opened.
+      If an existing position is at a loss and opened_today is True, block the
+      new entry in the same direction on the same symbol.
+    category: discipline
+    severity: hard_block
+
+  - id: no_trading_through_scheduled_fomc
+    rule: >
+      Never place a new entry within the configured FOMC blackout window.
+      The news_blackout service is the source of truth for window bounds.
+    category: news
+    severity: hard_block
+
+  - id: no_trading_through_scheduled_nfp
+    rule: >
+      Never place a new entry within the configured NFP blackout window.
+    category: news
+    severity: hard_block
+
+  - id: no_revenge_trading
+    rule: >
+      If the prior two closed trades today were both losers, block the next
+      entry unless confidence >= 0.80 AND size is reduced to 1 contract.
+    category: discipline
+    severity: hard_block
+
+  - id: no_stop_wider_than_2pct_account
+    rule: >
+      The stop-loss dollar risk for any single trade must not exceed 2% of
+      current account equity. Compute as
+      stop_ticks * tick_value * contracts.
+    category: sizing
+    severity: hard_block
+
+  - id: no_trades_outside_rth_without_explicit_approval
+    rule: >
+      Overnight / Globex sessions trade differently from RTH. If the trade
+      is placed outside 09:30-16:00 ET and the rationale does not explicitly
+      acknowledge "session=Globex" or "session=overnight", block with a
+      recommendation to revisit during RTH.
+    category: discipline
+    severity: soft_block
+    soft_block_note: >
+      Soft_block means the order is rejected but the operator is shown the
+      principle and can re-submit with the explicit acknowledgement.
+
+  - id: scale_down_into_friday_close
+    rule: >
+      In the final 30 minutes of Friday RTH, max 1 contract on any new entry,
+      regardless of confidence. TopStep flat-by-weekend hygiene.
+    category: sizing
+    severity: soft_block
+
+  - id: no_counter_trend_on_topstep_phase_combine
+    rule: >
+      During Combine phase, reject entries that are counter to the primary
+      20-EMA direction on the trader's chosen timeframe. Funded/PA phases
+      may override with confidence >= 0.75.
+    category: discipline
+    severity: soft_block
+
+  - id: consistency_rule_proximity_guard
+    rule: >
+      If today's realised P&L is already > 40% of the consistency window's
+      max_day_share, reduce size by half. If > 50%, block.
+    category: topstep
+    severity: hard_block

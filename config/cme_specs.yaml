@@ -1,0 +1,148 @@
+# CME/COMEX/NYMEX contract specifications for the 16 TopStep-tradable futures.
+# Used by the get_cme_specs tool. Keep values aligned with app/persistence/models/symbol.py seed data.
+
+symbols:
+  NQ:
+    exchange: CME
+    product: E-mini Nasdaq-100
+    tick_size: 0.25
+    tick_value: 5.00
+    point_value: 20
+    contract_months: [H, M, U, Z]  # Mar, Jun, Sep, Dec
+    trading_hours_ct: "Sun 17:00 - Fri 16:00, daily halt 16:00-17:00"
+    initial_margin_usd: 19800
+  MNQ:
+    exchange: CME
+    product: Micro E-mini Nasdaq-100
+    tick_size: 0.25
+    tick_value: 0.50
+    point_value: 2
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 1980
+  ES:
+    exchange: CME
+    product: E-mini S&P 500
+    tick_size: 0.25
+    tick_value: 12.50
+    point_value: 50
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 14300
+  MES:
+    exchange: CME
+    product: Micro E-mini S&P 500
+    tick_size: 0.25
+    tick_value: 1.25
+    point_value: 5
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 1430
+  RTY:
+    exchange: CME
+    product: E-mini Russell 2000
+    tick_size: 0.1
+    tick_value: 5.00
+    point_value: 50
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 6600
+  M2K:
+    exchange: CME
+    product: Micro E-mini Russell 2000
+    tick_size: 0.1
+    tick_value: 0.50
+    point_value: 5
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 660
+  YM:
+    exchange: CBOT
+    product: E-mini Dow
+    tick_size: 1.0
+    tick_value: 5.00
+    point_value: 5
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 9900
+  MYM:
+    exchange: CBOT
+    product: Micro E-mini Dow
+    tick_size: 1.0
+    tick_value: 0.50
+    point_value: 0.5
+    contract_months: [H, M, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 990
+  CL:
+    exchange: NYMEX
+    product: Crude Oil (WTI)
+    tick_size: 0.01
+    tick_value: 10.00
+    point_value: 1000
+    contract_months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 6400
+  MCL:
+    exchange: NYMEX
+    product: Micro WTI Crude
+    tick_size: 0.01
+    tick_value: 1.00
+    point_value: 100
+    contract_months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 640
+  NG:
+    exchange: NYMEX
+    product: Natural Gas
+    tick_size: 0.001
+    tick_value: 10.00
+    point_value: 10000
+    contract_months: [F, G, H, J, K, M, N, Q, U, V, X, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 3200
+  GC:
+    exchange: COMEX
+    product: Gold
+    tick_size: 0.1
+    tick_value: 10.00
+    point_value: 100
+    contract_months: [G, J, M, Q, V, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 13200
+  MGC:
+    exchange: COMEX
+    product: Micro Gold
+    tick_size: 0.1
+    tick_value: 1.00
+    point_value: 10
+    contract_months: [G, J, M, Q, V, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 1320
+  SI:
+    exchange: COMEX
+    product: Silver
+    tick_size: 0.005
+    tick_value: 25.00
+    point_value: 5000
+    contract_months: [H, K, N, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 16500
+  SIL:
+    exchange: COMEX
+    product: Micro Silver
+    tick_size: 0.005
+    tick_value: 5.00
+    point_value: 1000
+    contract_months: [H, K, N, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 3300
+  HG:
+    exchange: COMEX
+    product: Copper
+    tick_size: 0.0005
+    tick_value: 12.50
+    point_value: 25000
+    contract_months: [H, K, N, U, Z]
+    trading_hours_ct: "Sun 17:00 - Fri 16:00"
+    initial_margin_usd: 6600

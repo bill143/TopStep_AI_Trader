@@ -1,0 +1,37 @@
+# Next.js 14 standalone build → slim runtime.
+FROM node:20-alpine AS deps
+
+WORKDIR /build
+COPY app/ui/package.json app/ui/package-lock.json* ./
+RUN npm install --no-audit --no-fund
+
+# -----------------------------------------------------------------------------
+FROM node:20-alpine AS builder
+
+WORKDIR /build
+COPY --from=deps /build/node_modules ./node_modules
+COPY app/ui/ ./
+ENV NEXT_TELEMETRY_DISABLED=1
+RUN npm run build
+
+# -----------------------------------------------------------------------------
+FROM node:20-alpine AS runtime
+
+ENV NODE_ENV=production NEXT_TELEMETRY_DISABLED=1 PORT=3000 HOSTNAME=0.0.0.0
+
+RUN addgroup --system --gid 1001 topstep && adduser --system --uid 1001 topstep
+
+WORKDIR /app
+
+COPY --from=builder --chown=topstep:topstep /build/.next/standalone ./
+COPY --from=builder --chown=topstep:topstep /build/.next/static ./.next/static
+COPY --from=builder --chown=topstep:topstep /build/public ./public
+
+USER topstep
+
+EXPOSE 3000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=15s \
+  CMD wget --quiet --spider http://0.0.0.0:3000 || exit 1
+
+CMD ["node", "server.js"]

@@ -1,0 +1,80 @@
+# TopStep compliance bindings - single source of truth for which rules apply to each phase.
+# Loaded by the live orchestrator at boot to compose the active rule set.
+
+phases:
+  combine:
+    persona_default: lewis
+    trailing_drawdown:
+      enabled: true
+      amount: "2000"         # TopStep 50k Combine
+    lifetime_mll:
+      enabled: false          # TDD covers it during combine phase
+      amount: "0"
+    consistency_rule:
+      enabled: false          # applies at Funded payout time, not combine
+      limit_share: "0.5"
+      mode: hard
+    phase_sizing:
+      max_contracts_per_symbol: 1
+      max_contracts_global: 2
+      max_risk_per_trade_dollars: "200"
+      max_daily_loss_dollars: "300"
+    kill_switch:
+      flatten_on_trip: true
+      consecutive_loss_limit: 3
+      daily_loss_limit: "300"
+
+  pa:
+    persona_default: damian
+    trailing_drawdown:
+      enabled: true
+      amount: "2000"
+    lifetime_mll:
+      enabled: false
+      amount: "0"
+    consistency_rule:
+      enabled: false
+      limit_share: "0.5"
+      mode: hard
+    phase_sizing:
+      max_contracts_per_symbol: 2
+      max_contracts_global: 4
+      max_risk_per_trade_dollars: "500"
+      max_daily_loss_dollars: "800"
+    kill_switch:
+      flatten_on_trip: true
+      consecutive_loss_limit: 4
+      daily_loss_limit: "800"
+
+  funded:
+    persona_default: damian
+    trailing_drawdown:
+      enabled: true
+      amount: "2000"         # express-funded trailing; locks at start + 2000
+    lifetime_mll:
+      enabled: true
+      amount: "2500"
+    consistency_rule:
+      enabled: true
+      limit_share: "0.5"
+      mode: hard
+    phase_sizing:
+      max_contracts_per_symbol: 5
+      max_contracts_global: 10
+      max_risk_per_trade_dollars: "1000"
+      max_daily_loss_dollars: "2000"
+    kill_switch:
+      flatten_on_trip: true
+      consecutive_loss_limit: 4
+      daily_loss_limit: "2000"
+
+news_blackout:
+  enabled: true
+  yaml_path: "config/schedules/news_events.yaml"
+
+eod_flat:
+  enabled: true
+  yaml_path: "config/schedules/session_close.yaml"
+
+instruments:
+  yaml_path: "config/symbols/topstep_instruments.yaml"

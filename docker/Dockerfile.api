@@ -1,0 +1,45 @@
+# Multi-stage backend image. Non-root runtime user. Read-only filesystem-friendly.
+FROM python:3.11-slim-bookworm AS builder
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 PIP_NO_CACHE_DIR=1
+
+WORKDIR /build
+COPY requirements.txt ./
+RUN pip install --prefix=/install -r requirements.txt && \
+    pip install --prefix=/install "uvicorn[standard]==0.32.0"
+
+# -----------------------------------------------------------------------------
+FROM python:3.11-slim-bookworm AS runtime
+
+ENV PYTHONDONTWRITEBYTECODE=1 PYTHONUNBUFFERED=1 \
+    PATH=/install/bin:$PATH \
+    PYTHONPATH=/app:/install/lib/python3.11/site-packages
+
+RUN groupadd --system topstep && useradd --system --gid topstep --create-home --home-dir /home/topstep topstep && \
+    apt-get update && apt-get install -y --no-install-recommends curl && \
+    rm -rf /var/lib/apt/lists/*
+
+COPY --from=builder /install /install
+
+WORKDIR /app
+# Copy only the runtime-relevant parts of the project
+COPY --chown=topstep:topstep app/ ./app/
+COPY --chown=topstep:topstep data/ ./data/
+COPY --chown=topstep:topstep risk/ ./risk/
+COPY --chown=topstep:topstep execution/ ./execution/
+COPY --chown=topstep:topstep strategies/ ./strategies/
+COPY --chown=topstep:topstep ml/ ./ml/
+COPY --chown=topstep:topstep backtesting/ ./backtesting/
+COPY --chown=topstep:topstep compliance/ ./compliance/
+COPY --chown=topstep:topstep config/ ./config/
+COPY --chown=topstep:topstep scripts/ ./scripts/
+COPY --chown=topstep:topstep alembic.ini ./alembic.ini
+
+USER topstep
+
+EXPOSE 8000
+
+HEALTHCHECK --interval=30s --timeout=5s --retries=3 --start-period=10s \
+  CMD curl --fail --silent http://localhost:8000/health/live || exit 1
+
+CMD ["uvicorn", "app.services.api_gateway.main:app", "--host", "0.0.0.0", "--port", "8000", "--proxy-headers", "--workers", "2"]

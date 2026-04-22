@@ -1,0 +1,29 @@
+# Baseline high-impact macro news events.
+# Runtime injection (from an economic-calendar API) replaces / augments this list.
+# when_utc is ISO-8601 with timezone; pre_minutes / post_minutes define the blackout window.
+# symbols = [] means the blackout applies to every traded symbol.
+
+events:
+  - kind: FOMC
+    severity: high
+    name: FOMC rate decision
+    when_utc: "2026-05-01T18:00:00+00:00"
+    pre_minutes: 15
+    post_minutes: 30
+    symbols: []
+
+  - kind: CPI
+    severity: high
+    name: US CPI release
+    when_utc: "2026-05-13T12:30:00+00:00"
+    pre_minutes: 10
+    post_minutes: 20
+    symbols: []
+
+  - kind: NFP
+    severity: high
+    name: US Non-Farm Payrolls
+    when_utc: "2026-05-02T12:30:00+00:00"
+    pre_minutes: 10
+    post_minutes: 30
+    symbols: []

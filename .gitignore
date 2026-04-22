@@ -1,0 +1,67 @@
+﻿# Node
+node_modules/
+.next/
+out/
+dist/
+.pnpm-store/
+
+# Python
+__pycache__/
+*.pyc
+.pytest_cache/
+.mypy_cache/
+*.egg-info/
+venv/
+.venv/
+.python-version
+
+# Environment & secrets
+.env
+.env.local
+.env.production
+.env.*.local
+.env.backup
+*.key
+*.pem
+*.p12
+*.pfx
+settings.json.canonical
+
+# IDE
+.vscode/
+.idea/
+*.swp
+*.swo
+
+# OS
+.DS_Store
+Thumbs.db
+desktop.ini
+
+# Docker volumes & model caches
+hf_cache/
+postgres_data/
+redis_data/
+
+# Logs
+*.log
+logs/
+
+# Testing artifacts
+coverage/
+.coverage
+htmlcov/
+.nyc_output/
+playwright-report/
+test-results/
+
+# Alembic temp
+alembic/versions/__pycache__/
+
+# Claude Code local config
+.claude/
+
+# Build metadata / cache
+tsconfig.tsbuildinfo
+.turbo/
+.cache/

@@ -1,0 +1,278 @@
+# TopStep-tradable CME instruments.
+# Sources: CME Globex product specs + TopStep rule pack.
+# Every value MUST be a string so Pydantic parses it as Decimal unambiguously.
+# Session hours use America/Chicago (CT) because CME publishes in CT.
+#
+# Fields:
+#   symbol        : canonical short code used throughout the codebase
+#   cme_symbol    : CME Globex product symbol (stub; actual trades use front-month contract like "MESU6")
+#   description   : plain-English description
+#   asset_class   : equity_index | energy | metals | ag | fx
+#   tick_size     : minimum price increment (Decimal)
+#   tick_value    : USD value of one tick (Decimal)
+#   contract_size : multiplier (e.g. MES = $5 * price)
+#   currency      : quote currency
+#   session_open  : HH:MM 24h in America/Chicago
+#   session_close : HH:MM 24h in America/Chicago
+#   rth_open      : regular-trading-hours open (CT)
+#   rth_close     : regular-trading-hours close (CT)
+#   initial_margin: TopStep initial margin requirement in USD (Decimal)
+#   day_margin    : TopStep intraday margin requirement in USD (Decimal)
+#   min_stop_ticks: broker-enforced minimum stop distance in ticks (Decimal)
+
+instruments:
+  - symbol: NQ
+    cme_symbol: NQ
+    description: E-mini Nasdaq-100
+    asset_class: equity_index
+    tick_size: "0.25"
+    tick_value: "5.00"
+    contract_size: "20"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "21800"
+    day_margin: "500"
+    min_stop_ticks: "4"
+
+  - symbol: MNQ
+    cme_symbol: MNQ
+    description: Micro E-mini Nasdaq-100
+    asset_class: equity_index
+    tick_size: "0.25"
+    tick_value: "0.50"
+    contract_size: "2"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "2180"
+    day_margin: "50"
+    min_stop_ticks: "4"
+
+  - symbol: ES
+    cme_symbol: ES
+    description: E-mini S&P 500
+    asset_class: equity_index
+    tick_size: "0.25"
+    tick_value: "12.50"
+    contract_size: "50"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "16500"
+    day_margin: "500"
+    min_stop_ticks: "4"
+
+  - symbol: MES
+    cme_symbol: MES
+    description: Micro E-mini S&P 500
+    asset_class: equity_index
+    tick_size: "0.25"
+    tick_value: "1.25"
+    contract_size: "5"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "1650"
+    day_margin: "50"
+    min_stop_ticks: "4"
+
+  - symbol: RTY
+    cme_symbol: RTY
+    description: E-mini Russell 2000
+    asset_class: equity_index
+    tick_size: "0.10"
+    tick_value: "5.00"
+    contract_size: "50"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "7480"
+    day_margin: "500"
+    min_stop_ticks: "4"
+
+  - symbol: M2K
+    cme_symbol: M2K
+    description: Micro E-mini Russell 2000
+    asset_class: equity_index
+    tick_size: "0.10"
+    tick_value: "0.50"
+    contract_size: "5"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "748"
+    day_margin: "50"
+    min_stop_ticks: "4"
+
+  - symbol: YM
+    cme_symbol: YM
+    description: E-mini Dow
+    asset_class: equity_index
+    tick_size: "1"
+    tick_value: "5.00"
+    contract_size: "5"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "9850"
+    day_margin: "500"
+    min_stop_ticks: "4"
+
+  - symbol: MYM
+    cme_symbol: MYM
+    description: Micro E-mini Dow
+    asset_class: equity_index
+    tick_size: "1"
+    tick_value: "0.50"
+    contract_size: "0.5"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:30"
+    rth_close: "15:00"
+    initial_margin: "985"
+    day_margin: "50"
+    min_stop_ticks: "4"
+
+  - symbol: CL
+    cme_symbol: CL
+    description: WTI Crude Oil
+    asset_class: energy
+    tick_size: "0.01"
+    tick_value: "10.00"
+    contract_size: "1000"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:00"
+    rth_close: "13:30"
+    initial_margin: "6600"
+    day_margin: "500"
+    min_stop_ticks: "15"
+
+  - symbol: MCL
+    cme_symbol: MCL
+    description: Micro WTI Crude Oil
+    asset_class: energy
+    tick_size: "0.01"
+    tick_value: "1.00"
+    contract_size: "100"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:00"
+    rth_close: "13:30"
+    initial_margin: "660"
+    day_margin: "50"
+    min_stop_ticks: "15"
+
+  - symbol: GC
+    cme_symbol: GC
+    description: Gold
+    asset_class: metals
+    tick_size: "0.10"
+    tick_value: "10.00"
+    contract_size: "100"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "07:20"
+    rth_close: "12:30"
+    initial_margin: "15400"
+    day_margin: "500"
+    min_stop_ticks: "20"
+
+  - symbol: MGC
+    cme_symbol: MGC
+    description: Micro Gold
+    asset_class: metals
+    tick_size: "0.10"
+    tick_value: "1.00"
+    contract_size: "10"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "07:20"
+    rth_close: "12:30"
+    initial_margin: "1540"
+    day_margin: "50"
+    min_stop_ticks: "20"
+
+  - symbol: SI
+    cme_symbol: SI
+    description: Silver
+    asset_class: metals
+    tick_size: "0.005"
+    tick_value: "25.00"
+    contract_size: "5000"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "07:25"
+    rth_close: "12:25"
+    initial_margin: "20625"
+    day_margin: "1000"
+    min_stop_ticks: "20"
+
+  - symbol: SIL
+    cme_symbol: SIL
+    description: Micro Silver
+    asset_class: metals
+    tick_size: "0.005"
+    tick_value: "5.00"
+    contract_size: "1000"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "07:25"
+    rth_close: "12:25"
+    initial_margin: "4125"
+    day_margin: "500"
+    min_stop_ticks: "20"
+
+  - symbol: NG
+    cme_symbol: NG
+    description: Henry Hub Natural Gas
+    asset_class: energy
+    tick_size: "0.001"
+    tick_value: "10.00"
+    contract_size: "10000"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "08:00"
+    rth_close: "13:30"
+    initial_margin: "5225"
+    day_margin: "500"
+    min_stop_ticks: "15"
+
+  - symbol: HG
+    cme_symbol: HG
+    description: Copper
+    asset_class: metals
+    tick_size: "0.0005"
+    tick_value: "12.50"
+    contract_size: "25000"
+    currency: USD
+    session_open: "17:00"
+    session_close: "16:00"
+    rth_open: "07:10"
+    rth_close: "12:00"
+    initial_margin: "7700"
+    day_margin: "500"
+    min_stop_ticks: "20"

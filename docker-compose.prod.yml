@@ -1,0 +1,53 @@
+# Production overlay: `docker compose -f docker-compose.yml -f docker-compose.prod.yml up -d`
+# Adds Caddy reverse proxy with auto-TLS, resource limits, explicit restart policies.
+
+services:
+  caddy:
+    image: caddy:2-alpine
+    container_name: topstep-caddy
+    restart: unless-stopped
+    ports:
+      - "80:80"
+      - "443:443"
+      - "443:443/udp"
+    volumes:
+      - ./docker/Caddyfile:/etc/caddy/Caddyfile:ro
+      - caddy_data:/data
+      - caddy_config:/config
+    depends_on:
+      - api
+      - ui
+
+  api:
+    environment:
+      ENVIRONMENT: production
+      DOCS_PROTECTED_IN_PROD: "true"
+      LOG_LEVEL: INFO
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 2G }
+        reservations: { cpus: "0.5", memory: 512M }
+    restart: unless-stopped
+
+  ui:
+    deploy:
+      resources:
+        limits: { cpus: "1", memory: 1G }
+        reservations: { cpus: "0.25", memory: 256M }
+    restart: unless-stopped
+
+  postgres:
+    deploy:
+      resources:
+        limits: { cpus: "2", memory: 4G }
+        reservations: { cpus: "0.5", memory: 1G }
+
+  redis:
+    deploy:
+      resources:
+        limits: { cpus: "0.5", memory: 512M }
+        reservations: { cpus: "0.1", memory: 128M }
+
+volumes:
+  caddy_data:
+  caddy_config:

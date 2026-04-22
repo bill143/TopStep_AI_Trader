@@ -1,0 +1,38 @@
+@tailwind base;
+@tailwind components;
+@tailwind utilities;
+
+:root {
+  color-scheme: dark;
+}
+
+html,
+body {
+  @apply bg-bg text-fg font-sans antialiased;
+  min-height: 100vh;
+}
+
+::selection {
+  @apply bg-accent/30 text-fg;
+}
+
+/* Hide scrollbar decoration */
+html {
+  scrollbar-width: thin;
+  scrollbar-color: #374151 #0A0E14;
+}
+
+/* Focus ring - institutional, clearly visible */
+:focus-visible {
+  @apply outline-none ring-2 ring-accent ring-offset-2 ring-offset-bg;
+}
+
+/* Number tabular figures */
+.tabular {
+  font-variant-numeric: tabular-nums;
+}
+
+/* Card surface */
+.card {
+  @apply bg-bg-elevated border border-border rounded-lg shadow-card;
+}

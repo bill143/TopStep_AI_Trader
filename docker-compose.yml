@@ -1,0 +1,87 @@
+# TopStep AI Trader - dev stack.
+# `docker compose up` brings: postgres + timescale + pgvector, redis, api, ui.
+# Prod stack with Caddy/TLS lives in docker-compose.prod.yml.
+
+services:
+  postgres:
+    image: timescale/timescaledb-ha:pg16
+    container_name: topstep-postgres
+    environment:
+      POSTGRES_DB: ${POSTGRES_DB:-topstep_ai}
+      POSTGRES_USER: ${POSTGRES_USER:-topstep}
+      POSTGRES_PASSWORD: ${POSTGRES_PASSWORD:-topstep_dev_password}
+    ports:
+      - "${POSTGRES_PORT:-5432}:5432"
+    volumes:
+      - postgres_data:/home/postgres/pgdata/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U $${POSTGRES_USER:-topstep} -d $${POSTGRES_DB:-topstep_ai}"]
+      interval: 10s
+      timeout: 5s
+      retries: 10
+
+  redis:
+    image: redis:7-alpine
+    container_name: topstep-redis
+    command: ["redis-server", "--appendonly", "yes", "--maxmemory-policy", "allkeys-lru"]
+    ports:
+      - "${REDIS_PORT:-6379}:6379"
+    volumes:
+      - redis_data:/data
+    healthcheck:
+      test: ["CMD", "redis-cli", "ping"]
+      interval: 10s
+      timeout: 5s
+      retries: 5
+
+  api:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.api
+    container_name: topstep-api
+    environment:
+      ENVIRONMENT: ${ENVIRONMENT:-development}
+      API_HOST: 0.0.0.0
+      API_PORT: 8000
+      CORS_ALLOW_ORIGINS: ${CORS_ALLOW_ORIGINS:-http://localhost:3000}
+      JWT_SECRET: ${JWT_SECRET}
+      MASTER_ENCRYPTION_KEY: ${MASTER_ENCRYPTION_KEY}
+      DATABASE_URL: postgresql+asyncpg://${POSTGRES_USER:-topstep}:${POSTGRES_PASSWORD:-topstep_dev_password}@postgres:5432/${POSTGRES_DB:-topstep_ai}
+      REDIS_URL: redis://redis:6379/0
+      LOG_LEVEL: ${LOG_LEVEL:-INFO}
+      # Required by the gateway lifespan — unset/invalid values raise
+      # RuntimeError at startup. The ":-db" default here is a convenience for
+      # dev containers; the code enforces explicit "db" or "memory".
+      TOPSTEP_AUTH_STORE: ${TOPSTEP_AUTH_STORE:-db}
+      ANTHROPIC_API_KEY: ${ANTHROPIC_API_KEY:-}
+      OPENAI_API_KEY: ${OPENAI_API_KEY:-}
+    ports:
+      - "${API_PORT:-8000}:8000"
+    depends_on:
+      postgres:
+        condition: service_healthy
+      redis:
+        condition: service_healthy
+    restart: unless-stopped
+    read_only: true
+    tmpfs:
+      - /tmp
+    security_opt:
+      - no-new-privileges:true
+
+  ui:
+    build:
+      context: .
+      dockerfile: docker/Dockerfile.ui
+    container_name: topstep-ui
+    environment:
+      NEXT_PUBLIC_API_URL: ${NEXT_PUBLIC_API_URL:-http://localhost:8000}
+    ports:
+      - "${UI_PORT:-3000}:3000"
+    depends_on:
+      - api
+    restart: unless-stopped
+
+volumes:
+  postgres_data:
+  redis_data:

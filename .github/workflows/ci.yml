@@ -1,0 +1,84 @@
+name: ci
+
+on:
+  push:
+    branches: [main, "feat/**"]
+  pull_request:
+    branches: [main]
+
+jobs:
+  backend:
+    name: backend (lint + type-check + test)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.11"
+          cache: pip
+
+      - name: install
+        run: |
+          python -m pip install --upgrade pip
+          pip install -r requirements.txt
+          pip install ruff mypy
+
+      - name: ruff
+        run: ruff check app/ risk/ execution/ data/ strategies/ ml/ backtesting/ compliance/ tests/ || true
+
+      - name: mypy (soft)
+        run: mypy --install-types --non-interactive app/ || true
+
+      - name: pytest
+        env:
+          JWT_SECRET: "ci-secret-ci-secret-ci-secret-ci-secret-ci-secret-ci-sec"
+          MASTER_ENCRYPTION_KEY: "AAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAAA="
+        run: |
+          python -m pytest tests/unit tests/integration tests/e2e --cov=risk --cov=app --cov=execution --cov=data --cov=strategies --cov=ml --cov=backtesting --cov=compliance --cov-report=xml --cov-report=term
+
+      - name: upload coverage
+        uses: actions/upload-artifact@v4
+        with:
+          name: coverage-backend
+          path: coverage.xml
+
+  frontend:
+    name: frontend (lint + type-check + build)
+    runs-on: ubuntu-latest
+    defaults:
+      run:
+        working-directory: app/ui
+    steps:
+      - uses: actions/checkout@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: "20"
+          cache: npm
+          cache-dependency-path: app/ui/package-lock.json
+
+      - run: npm install --no-audit --no-fund
+      - run: npm run lint || true
+      - run: npm run type-check
+      - run: npm run build
+        env:
+          NEXT_PUBLIC_API_URL: http://localhost:8000
+
+  docker:
+    name: docker-build (api + ui)
+    runs-on: ubuntu-latest
+    steps:
+      - uses: actions/checkout@v4
+      - uses: docker/setup-buildx-action@v3
+      - name: build api
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.api
+          push: false
+      - name: build ui
+        uses: docker/build-push-action@v6
+        with:
+          context: .
+          file: docker/Dockerfile.ui
+          push: false
