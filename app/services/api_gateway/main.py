@@ -98,11 +98,40 @@ async def lifespan(app: FastAPI) -> AsyncIterator[None]:
 
     ws_channels.hub = hub
 
+    # --- Kronos ML model (lazy-load, non-blocking) ----------------------
+    from app.services.ml.kronos import _client_registry
+    from app.services.ml.kronos.client import KronosClient
+    from app.services.ml.kronos.cache import KronosCache
+    from app.services.ml.kronos.evaluator import KronosEvaluator
+
+    kronos_client = KronosClient()
+    try:
+        kronos_client.load_model()
+    except Exception:
+        log.warning(
+            "kronos model load failed at startup — will retry on first request",
+            exc_info=True,
+        )
+    app.state.kronos_client = kronos_client
+    _client_registry["default"] = kronos_client
+
+    # Cache: reuse the Redis client if available.
+    app.state.kronos_cache = KronosCache(redis_client=app.state.redis)
+
+    # Evaluator: use DB session factory if auth store is 'db'.
+    evaluator_session = None
+    if mode == "db":
+        from app.persistence.session import AsyncSessionFactory
+
+        evaluator_session = AsyncSessionFactory
+    app.state.kronos_evaluator = KronosEvaluator(session_factory=evaluator_session)
+
     log.info(
-        "gateway startup environment=%s cors=%s docs_protected=%s",
+        "gateway startup environment=%s cors=%s docs_protected=%s kronos_loaded=%s",
         settings.api_gateway.environment.value,
         settings.api_gateway.cors_allow_origins,
         settings.api_gateway.docs_protected_in_prod,
+        kronos_client.is_loaded,
     )
     yield
 
