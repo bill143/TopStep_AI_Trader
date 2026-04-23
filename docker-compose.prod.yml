@@ -23,6 +23,14 @@ services:
       ENVIRONMENT: production
       DOCS_PROTECTED_IN_PROD: "true"
       LOG_LEVEL: INFO
+      HUGGINGFACE_HUB_TOKEN: ${HUGGINGFACE_TOKEN:-}
+      HF_HOME: /app/hf_cache
+      HUGGINGFACE_HUB_CACHE: /app/hf_cache
+      KRONOS_MODEL: ${KRONOS_MODEL:-kronos-small}
+      KRONOS_DEVICE: ${KRONOS_DEVICE:-cpu}
+      KRONOS_CACHE_TTL_SECONDS: ${KRONOS_CACHE_TTL_SECONDS:-60}
+      KRONOS_PREDICTION_HORIZONS: ${KRONOS_PREDICTION_HORIZONS:-15m,1h,4h}
+      KRONOS_AGENT_CONTEXT_ENABLED: ${KRONOS_AGENT_CONTEXT_ENABLED:-true}
     deploy:
       resources:
         limits: { cpus: "4", memory: 4G }
