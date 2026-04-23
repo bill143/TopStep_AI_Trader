@@ -1,7 +1,8 @@
 'use client';
 
+import { useCallback, useEffect, useRef, useState } from 'react';
 import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
-import { useApiQuery } from '@/lib/api-hooks';
+import { useApiMutation } from '@/lib/api-hooks';
 
 interface KronosPrediction {
   horizon: string;
@@ -20,6 +21,12 @@ interface ForecastResponse {
   predictions: KronosPrediction[];
 }
 
+interface ForecastRequest {
+  symbol: string;
+  timeframe: string;
+  horizons: string[];
+}
+
 const DIRECTION_STYLES = {
   up: { label: 'Bullish', color: 'text-positive', bg: 'bg-positive/10' },
   down: { label: 'Bearish', color: 'text-negative', bg: 'bg-negative/10' },
@@ -27,17 +34,30 @@ const DIRECTION_STYLES = {
 } as const;
 
 const HORIZONS = ['15m', '1h', '4h'];
+const REFETCH_INTERVAL = 30_000;
 
 export function KronosForecastCard({ symbol = 'NQ' }: { symbol?: string }) {
-  const forecastQuery = useApiQuery<ForecastResponse>(
-    ['kronos', 'forecast', symbol],
-    `/api/ml/kronos/forecast`,
-    {
-      refetchInterval: 30_000,
-      retry: 1,
-      enabled: false, // Disabled until POST-based fetching is wired
-    },
+  const [data, setData] = useState<ForecastResponse | null>(null);
+  const [error, setError] = useState<boolean>(false);
+  const mutation = useApiMutation<ForecastResponse, ForecastRequest>(
+    '/api/ml/kronos/forecast',
   );
+
+  const fetchForecast = useCallback(() => {
+    mutation.mutate(
+      { symbol, timeframe: '15m', horizons: HORIZONS },
+      {
+        onSuccess: (resp) => { setData(resp); setError(false); },
+        onError: () => { setError(true); },
+      },
+    );
+  }, [symbol]);
+
+  useEffect(() => {
+    fetchForecast();
+    const id = setInterval(fetchForecast, REFETCH_INTERVAL);
+    return () => clearInterval(id);
+  }, [fetchForecast]);
 
   return (
     <Card>
@@ -45,9 +65,9 @@ export function KronosForecastCard({ symbol = 'NQ' }: { symbol?: string }) {
         <CardTitle>Kronos Forecast</CardTitle>
       </CardHeader>
       <CardBody>
-        {forecastQuery.data ? (
-          <ForecastGrid predictions={forecastQuery.data.predictions} />
-        ) : forecastQuery.isError ? (
+        {data ? (
+          <ForecastGrid predictions={data.predictions} />
+        ) : error ? (
           <div className="text-sm text-fg-muted">
             Kronos forecast unavailable. The model may still be loading.
           </div>
