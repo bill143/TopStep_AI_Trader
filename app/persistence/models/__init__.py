@@ -14,6 +14,7 @@ from app.persistence.models.auth_session import AuthSession
 from app.persistence.models.drl_training_run import DrlTrainingRun
 from app.persistence.models.fill import FillModel
 from app.persistence.models.kronos_forecast import KronosForecast
+from app.persistence.models.kronos_prediction import KronosPredictionRecord
 from app.persistence.models.market_data_bar import MarketDataBar
 from app.persistence.models.market_data_tick import MarketDataTick
 from app.persistence.models.order import OrderModel
@@ -38,6 +39,7 @@ __all__ = [
     "DrlTrainingRun",
     "FillModel",
     "KronosForecast",
+    "KronosPredictionRecord",
     "MarketDataBar",
     "MarketDataTick",
     "OrderModel",

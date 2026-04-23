@@ -5,6 +5,11 @@ If a contract isn't in this module, it's not allowed across the wire.
 """
 
 from app.contracts.agents import AgentDecision, AgentRole, DebateTranscript
+from app.contracts.ml import (
+    KronosForecastRequest,
+    KronosMetricsResponse,
+    KronosPrediction,
+)
 from app.contracts.auth import (
     LoginCredentials,
     MfaEnrollment,
@@ -32,6 +37,9 @@ __all__ = [
     "AgentDecision",
     "AgentRole",
     "BrokerKind",
+    "KronosForecastRequest",
+    "KronosMetricsResponse",
+    "KronosPrediction",
     "DebateTranscript",
     "EncryptedApiKey",
     "Fill",

@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from datetime import datetime, timezone
 from decimal import Decimal
 from typing import Any
@@ -45,6 +46,14 @@ def make_trader_node(
                 await account_state_builder(state) if account_state_builder else {}
             ),
         }
+        # Inject Kronos context if available and enabled.
+        kronos_enabled = os.environ.get(
+            "KRONOS_AGENT_CONTEXT_ENABLED", "true"
+        ).lower() == "true"
+        kronos_text = state.features.get("kronos_context_text")
+        if kronos_enabled and kronos_text:
+            context["kronos_forecast_text"] = kronos_text
+
         user = spec.build_user_prompt(context)
         try:
             proposal = await router.acomplete_structured(

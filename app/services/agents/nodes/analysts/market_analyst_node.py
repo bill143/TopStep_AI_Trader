@@ -3,6 +3,7 @@
 from __future__ import annotations
 
 import logging
+import os
 from typing import Any
 
 from app.services.agents.graph import GraphState
@@ -15,6 +16,70 @@ from app.services.agents.prompts import market_analyst as spec
 
 
 log = logging.getLogger(__name__)
+
+
+async def _inject_kronos_context(state: GraphState) -> None:
+    """Inject Kronos forecast into state.features if enabled and available.
+
+    Gated behind env var KRONOS_AGENT_CONTEXT_ENABLED (default true).
+    If the Kronos client is not loaded or inference fails, the node
+    proceeds without the forecast — it's supplementary, not blocking.
+    """
+    enabled = os.environ.get("KRONOS_AGENT_CONTEXT_ENABLED", "true").lower() == "true"
+    if not enabled:
+        return
+    if state.features.get("kronos_forecast") is not None:
+        return  # Already injected by a prior step.
+
+    try:
+        from app.services.ml.kronos.client import KronosClient
+        from app.services.ml.kronos.features import KronosFeatureEngineer
+        from app.services.ml.kronos.formatter import KronosContextFormatter
+
+        # Access the client singleton if available.
+        # In production, the lifespan hook sets this on app.state; for the
+        # agent graph running standalone, we check a module-level registry.
+        from app.services.ml.kronos import _client_registry
+
+        client: KronosClient | None = _client_registry.get("default")
+        if client is None or not client.is_loaded:
+            return
+
+        bars = state.features.get("recent_bars", [])
+        if not bars or len(bars) < 30:
+            return
+
+        engineer = KronosFeatureEngineer()
+        tf_str = f"{state.timeframe_minutes}m"
+        horizons = os.environ.get("KRONOS_PREDICTION_HORIZONS", "15m,1h,4h").split(",")
+
+        predictions = []
+        for horizon in horizons:
+            try:
+                df, x_ts, y_ts, pred_len = engineer.prepare(
+                    bars, timeframe=tf_str, horizon=horizon.strip()
+                )
+                pred = await client.predict(
+                    df, x_ts, y_ts, pred_len,
+                    horizon=horizon.strip(), timeframe=tf_str,
+                )
+                predictions.append(pred)
+            except Exception:
+                log.debug("kronos forecast for %s failed", horizon, exc_info=True)
+
+        if predictions:
+            # Inject the single-prediction dict for the prompt (first horizon).
+            state.features["kronos_forecast"] = (
+                KronosContextFormatter.render_single(predictions[0])
+            )
+            # Also store full rendered text for the trader.
+            state.features["kronos_context_text"] = (
+                KronosContextFormatter.render(predictions, symbol=state.symbol)
+            )
+    except ImportError:
+        log.debug("kronos modules not available — skipping forecast injection")
+    except Exception:
+        log.warning("kronos context injection failed", exc_info=True)
 
 
 def make_market_analyst_node(
@@ -32,6 +97,9 @@ def make_market_analyst_node(
     """
 
     async def node(state: GraphState) -> GraphState:
+        # Inject Kronos forecast into features before building the prompt.
+        await _inject_kronos_context(state)
+
         context: dict[str, Any] = {
             "symbol": state.symbol,
             "timeframe_minutes": state.timeframe_minutes,

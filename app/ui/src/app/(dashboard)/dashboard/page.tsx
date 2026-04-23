@@ -4,6 +4,7 @@ import { Card, CardBody, CardHeader, CardTitle } from '@/components/ui/Card';
 import { TopStepRuleGauge } from '@/components/risk/TopStepRuleGauge';
 import { KillSwitchButton } from '@/components/risk/KillSwitchButton';
 import { AgentFeed } from '@/components/agents/AgentFeed';
+import { KronosForecastCard } from '@/components/ml/KronosForecastCard';
 import { useApiQuery } from '@/lib/api-hooks';
 
 interface RiskSnapshot {
@@ -55,6 +56,8 @@ export default function DashboardPage() {
           <LoadingSkeleton count={3} />
         )}
       </section>
+
+      <KronosForecastCard symbol="NQ" />
 
       <Card>
         <CardHeader>

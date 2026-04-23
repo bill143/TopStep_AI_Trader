@@ -57,6 +57,10 @@ def build_user_prompt(context: dict[str, Any]) -> str:
         for m in memory_hits[:8]:
             lines.append(f"  [{m.get('id', '?')}] {m.get('summary', '')}")
         lines.append("")
+    kronos_text = context.get("kronos_forecast_text")
+    if kronos_text:
+        lines.append(kronos_text)
+        lines.append("")
     lines.append("Produce ONE DecisionIntent JSON. No prose outside JSON.")
     return "\n".join(lines)
 

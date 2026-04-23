@@ -199,6 +199,7 @@ def create_app(settings: RootSettings | None = None) -> FastAPI:
         strategies_router,
     )
     from app.services.api_gateway.routers import notifications_router
+    from app.services.api_gateway.routers import ml_router
 
     app.include_router(auth_router.router, prefix="/auth", tags=["auth"])
     app.include_router(risk_router.router, prefix="/api/risk", tags=["risk"])
@@ -207,6 +208,7 @@ def create_app(settings: RootSettings | None = None) -> FastAPI:
     app.include_router(strategies_router.router, prefix="/api/strategies", tags=["strategies"])
     app.include_router(settings_router.router, prefix="/api/settings", tags=["settings"])
     app.include_router(notifications_router.router, prefix="/api/notifications", tags=["notifications"])
+    app.include_router(ml_router.router, prefix="/api/ml", tags=["ml"])
 
     # --- WebSocket channels (no prefix — paths include /ws/) -----------
     from app.services.api_gateway.ws.channels import ws_router
