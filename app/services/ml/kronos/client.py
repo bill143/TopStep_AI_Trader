@@ -19,7 +19,6 @@ from decimal import Decimal
 from enum import Enum
 from typing import Any
 
-import numpy as np
 import pandas as pd
 from tenacity import (
     retry,
